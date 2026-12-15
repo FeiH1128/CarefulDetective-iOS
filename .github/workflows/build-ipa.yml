@@ -1,0 +1,76 @@
+name: Build Unsigned iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Build CarefulDetective.ipa
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate project directory
+        id: paths
+        run: |
+          if [ -f "project.yml" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "CarefulDetective-iOS/project.yml" ]; then
+            echo "dir=CarefulDetective-iOS" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: project.yml not found!"
+            exit 1
+          fi
+
+      - name: Select Xcode
+        run: |
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: |
+          brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: |
+          xcodegen generate
+          ls -la
+
+      - name: Build unsigned iOS Release .app
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: |
+          xcodebuild \
+            -project CarefulDetective.xcodeproj \
+            -scheme CarefulDetective \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+
+      - name: Verify bundled resources and package .ipa
+        working-directory: ${{ steps.paths.outputs.dir }}
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/CarefulDetective.app"
+          test -d "$APP_PATH"
+          test -f "$APP_PATH/Game/index.html"
+          echo "Verified Game/index.html exists inside .app bundle!"
+          rm -rf Payload CarefulDetective-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -q CarefulDetective-unsigned.ipa Payload
+          ls -lh CarefulDetective-unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarefulDetective-unsigned-ipa
+          path: ${{ steps.paths.outputs.dir }}/CarefulDetective-unsigned.ipa
+          retention-days: 90

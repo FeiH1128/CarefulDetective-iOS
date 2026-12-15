@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>放大镜小神探 · Careful Detective</title>
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top Bar -->
+    <header id="top-bar" class="top-bar"></header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-view" class="main-view"></main>
+
+    <!-- Floating Celebration Confetti Canvas -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Modal Layer (Parent Gate, Parent Dashboard, Eye Care Rest, Case Intro, Sticker Reward) -->
+    <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="js/bridge.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/data_math.js"></script>
+  <script src="js/data_chinese.js"></script>
+  <script src="js/data_english.js"></script>
+  <script src="js/data_cases.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
